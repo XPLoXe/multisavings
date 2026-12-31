@@ -1,17 +1,54 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-  
-/* assets/css/main.css */
+@reference "@xploxe/layer/app/assets/css/main.css";
+
+@keyframes spin-half { to { transform: rotate(180deg); } }
+@keyframes spin-once { to { transform: rotate(360deg); } }
+
+/* Outside any @layer on purpose, so these beat the design system's defaults. */
+:root {
+  --font-sans: 'pixel-regular', ui-sans-serif, system-ui;
+  --ui-radius: 0;
+  --ui-bg: #fff;
+  --ui-bg-inverted: #000;
+  --ui-text: #000;
+  --ui-text-muted: #000;
+  --ui-text-highlighted: #000;
+  --ui-text-inverted: #fff;
+  --ui-border: #000;
+  --ui-border-accented: #000;
+  --ui-primary: #000;
+}
+
+.dark {
+  --ui-bg: #000;
+  --ui-bg-inverted: #fff;
+  --ui-text: #fff;
+  --ui-text-muted: #fff;
+  --ui-text-highlighted: #fff;
+  --ui-text-inverted: #000;
+  --ui-border: #fff;
+  --ui-border-accented: #fff;
+  --ui-primary: #fff;
+}
+
 body, html {
   cursor: url('@/assets/img/cursor.png'), auto;
 }
 
-/* Global pointer cursor */
 a, button, [role="button"], .pointer, select {
   cursor: url('@/assets/img/cursor-pointer.png'), pointer;
 }
 
 .btn {
- @apply flex space-x-4 flex-row px-4 py-2 justify-center hover:bg-white rounded-xl hover:text-black
+  @apply flex space-x-4 flex-row px-4 py-2 justify-center rounded-[0.75rem] hover:bg-inverted hover:text-inverted;
+}
+
+/* Tailwind builds its classes in the layer's stylesheet, which cannot see
+   animations defined here, so these are written out by hand. */
+.group:hover .group-hover\:animate-spin-half,
+.group:focus .group-focus\:animate-spin-half {
+  animation: spin-half 0.2s linear forwards;
+}
+
+.group:hover .group-hover\:animate-spin-once {
+  animation: spin-once 0.5s linear forwards;
 }

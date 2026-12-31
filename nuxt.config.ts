@@ -1,6 +1,16 @@
-import { createPinia } from 'pinia'
 // nuxt.config.ts
 export default defineNuxtConfig({
+  // Shared design system: Nuxt UI, Tailwind CSS 4 and the navbar.
+  extends: ['@xploxe/layer'],
+
+  nitro: { preset: 'vercel' },
+
+  // Serves Firebase's sign-in handler from this app's own domain. As a
+  // third-party page it fails in Safari and in iOS in-app browsers.
+  routeRules: {
+    '/__/auth/**': { proxy: 'https://saving-project-cbd1e.firebaseapp.com/__/auth/**' },
+  },
+
   app: {
    head: {
      title: 'Multisavings: Manage Your Savings',
@@ -16,32 +26,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   devtools: { enabled: true },
 
-  plugins: [
-    '@/plugins/fontawesome.js',
-    '@/plugins/global-components.js',
-  ],
-
-  vite: {
-    optimizeDeps: {
-      include: [
-        '@fortawesome/fontawesome-svg-core',
-        '@fortawesome/free-solid-svg-icons',
-        '@fortawesome/vue-fontawesome',
-      ],
-    },
-  },
-
   css: [
     '@/assets/css/input.css',
     '@/assets/css/fonts.css',
   ],
-
-  postcss: {
-    plugins: {
-      tailwindcss: {},
-      autoprefixer: {},
-    },
-  },
 
   runtimeConfig: {
     public: {
@@ -56,8 +44,4 @@ export default defineNuxtConfig({
   },
 
   modules: ['@pinia/nuxt'],
-
-   pinia: {
-    autoImports: ['defineStore', 'storeToRefs'], // automatically import `defineStore`
-  },
 });

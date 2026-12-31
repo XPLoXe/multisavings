@@ -5,7 +5,7 @@
         <div class="grid w-full grid-cols-2 scrollable-container custom-scrollbar md:gap-8">
             <!-- Account Column -->
             <div class="w-full">
-                <button class="flex items-center justify-between w-full bg-black btn group sticky-header"
+                <button class="flex items-center justify-between w-full bg-default btn group sticky-header"
                     @click="addAccount">
                     <h3 class="font-bold">Account</h3>
                     <SvgIcon name="plus" alt="Add Account" :width="24" :height="24"
@@ -13,7 +13,7 @@
                 </button>
 
                 <div v-for="item in selectedPeriod?.accounts" :key="item.id" class="flex items-center py-2">
-                    <button class="flex-shrink-0 btn group" @click="deleteAccount(item.id)">
+                    <button class="shrink-0 btn group" @click="deleteAccount(item.id)">
                         <SvgIcon name="trash" alt="Delete Account" :width="24" :height="24"
                             class="group-hover:animate-spin-once" />
                     </button>
@@ -25,7 +25,7 @@
 
             <!-- Balance Column -->
             <div>
-                <button class="flex items-center justify-between w-full py-4 bg-black btn group sticky-header"
+                <button class="flex items-center justify-between w-full py-4 bg-default btn group sticky-header"
                     @click="handleBalanceChange">
                     <h3 class="font-bold">Balance</h3>
                     <SvgIcon :name="balanceIcon" alt="See Percentage" :width="24" :height="24"
@@ -41,7 +41,7 @@
                                 formatPercentage(item.percentage)
                                 }}</span>
                         </div>
-                        <button class="flex-shrink-0 btn group" @click="editAmount(item.id)">
+                        <button class="shrink-0 btn group" @click="editAmount(item.id)">
                             <SvgIcon name="edit" alt="Edit Balance" :width="24" :height="24"
                                 class="group-hover:animate-spin-once" />
                         </button>
@@ -51,7 +51,7 @@
         </div>
 
         <!-- Fixed Total Amount at the bottom -->
-        <div class="flex items-center justify-center w-full py-4 text-xl text-white bg-black sticky-footer">
+        <div class="flex items-center justify-center w-full py-4 text-xl text-default bg-default sticky-footer">
             <span class="pr-2">Total: </span>
             <SvgIcon :name="balanceIcon" alt="Account Balance" :width="24" :height="24" />
             <span>{{ balanceIcon === 'dollar' ? totalAmount : formatPercentage(totalPercentage) }}</span>
@@ -205,7 +205,9 @@ function generateUniqueId(): string {
 }
 </script>
 
-<style scoped lang="pcss">
+<style scoped>
+@reference "@xploxe/layer/app/assets/css/main.css";
+
 .grid {
   @apply grid-cols-2;
 }
@@ -229,12 +231,12 @@ function generateUniqueId(): string {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: black; /* Background of the scrollbar track */
+  background: var(--ui-bg); /* Background of the scrollbar track */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: white; /* Color of the scrollbar thumb */
-  border: 2px solid black; /* Adds a border around the thumb */
+  background-color: var(--ui-text); /* Color of the scrollbar thumb */
+  border: 2px solid var(--ui-bg); /* Adds a border around the thumb */
   border-radius: 0; /* Square edges for pixel art look */
 }
 
@@ -244,7 +246,7 @@ function generateUniqueId(): string {
 
 .custom-scrollbar {
   scrollbar-width: thin; /* Makes the scrollbar thinner */
-  scrollbar-color: white black; /* Thumb and track color */
+  scrollbar-color: var(--ui-text) var(--ui-bg); /* Thumb and track color */
 }
 
 .fade-enter-active, .fade-leave-active {

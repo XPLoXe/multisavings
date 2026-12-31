@@ -24,3 +24,6 @@ logs
 !.env.example
 
 assets/css/output.css
+
+# Vercel build output and project link
+.vercel

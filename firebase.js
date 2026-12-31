@@ -1,61 +1,49 @@
 // firebase.js
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  initializeAuth,
+  getAuth,
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+} from 'firebase/auth';
 
-// Function to initialize Firebase
-export function initializeFirebase() {
-  if (typeof window !== 'undefined') {  // Ensure this runs only in the browser
-    // eslint-disable-next-line no-undef
-    const config = useRuntimeConfig();
+// Null until plugins/firebase.client.ts calls initFirebase. Files that import
+// these see the new values automatically.
+export let db = null;
+export let auth = null;
 
-    const firebaseConfig = {
-      apiKey: config.public.firebaseApiKey,
-      authDomain: config.public.firebaseAuthDomain,
-      projectId: config.public.firebaseProjectId,
-      storageBucket: config.public.firebaseStorageBucket,
-      messagingSenderId: config.public.firebaseMessagingSenderId,
-      appId: config.public.firebaseAppId,
-      measurementId: config.public.firebaseMeasurementId,
-    };
+export function initFirebase(config) {
+  const app = getApps().length
+    ? getApp()
+    : initializeApp({
+      apiKey: config.firebaseApiKey,
+      authDomain: config.firebaseAuthDomain,
+      projectId: config.firebaseProjectId,
+      storageBucket: config.firebaseStorageBucket,
+      messagingSenderId: config.firebaseMessagingSenderId,
+      appId: config.firebaseAppId,
+      measurementId: config.firebaseMeasurementId,
+    });
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);  // Initialize Firebase Authentication
-    const provider = new GoogleAuthProvider();  // Google Auth Provider
-
-    return { db, auth, provider };
-  }
-  return null;
-}
-
-// Initialize Firebase services
-const firebaseServices = initializeFirebase();
-
-// Export individual services for use in other parts of the app
-export const db = firebaseServices?.db || null;
-export const auth = firebaseServices?.auth || null;
-export const provider = firebaseServices?.provider || null;
-
-// Sign in with Google function
-export async function signInWithGoogle() {
   try {
-    if (!auth || !provider) throw new Error('Firebase is not initialized properly');
-    const result = await signInWithPopup(auth, provider);
-    return result.user;
-  } catch (error) {
-    console.error('Error signing in with Google:', error);
-    throw error;
+    // localStorage is the fallback for installed iOS web apps, which lose
+    // IndexedDB often. The resolver is loaded up front for the redirect flow.
+    auth = initializeAuth(app, {
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    // Already initialised, which happens on hot reload.
+    auth = getAuth(app);
   }
-}
 
-// Sign out function
-export async function signOutUser() {
-  try {
-    if (!auth) throw new Error('Firebase is not initialized properly');
-    await signOut(auth);
-  } catch (error) {
-    console.error('Error signing out:', error);
-    throw error;
-  }
+  db = getFirestore(app);
+  return { db, auth };
 }

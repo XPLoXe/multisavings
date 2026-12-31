@@ -48,13 +48,4 @@ watchEffect(async () => {
 .icon {
     display: inline-block;
 }
-
-.icon-svg {
-    fill: white;
-    transition: fill 0.3s ease;
-}
-
-.hoverable .icon-svg:hover {
-    fill: black;
-}
 </style>

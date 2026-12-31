@@ -176,7 +176,7 @@ export const usePeriodStore = defineStore('periods', {
 
     async deletePeriod(periodId: string) {
       try {
-        const deletedPeriod = await deletePeriodById(periodId);
+        await deletePeriodById(periodId);
         this.periods = this.periods.filter(p => p.id !== periodId); // Remove the period from the state
         this.selectedPeriod = this.periods.length > 0 ? this.periods[0] : null;
         this.saveState(); // Save to local storage

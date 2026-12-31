@@ -1,34 +1,26 @@
 import globals from "globals";
 import pluginJs from "@eslint/js";
-import tseslint from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
+import tseslint from "typescript-eslint";
 import pluginVue from "eslint-plugin-vue";
 
 export default [
-  {
-    files: ["**/*.{js,mjs,cjs,ts,vue}"],
-    languageOptions: {
-      globals: globals.browser,
-      parser: tsParser,
-      parserOptions: {
-        ecmaVersion: 2021,
-        sourceType: "module",
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-    rules: {
-      "no-undef": "off",
-    },
-  },
+  { ignores: [".nuxt/**", ".output/**", ".vercel/**"] },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
   {
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      // Nuxt auto-imports are not visible to ESLint.
+      "no-undef": "off",
+    },
+  },
+  {
     files: ["**/*.vue"],
     languageOptions: {
-      parser: tsParser,
+      parserOptions: { parser: tseslint.parser },
     },
     rules: {
       "vue/multi-word-component-names": "off",

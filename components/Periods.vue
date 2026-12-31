@@ -2,7 +2,7 @@
     <div ref="dropdown" class="relative inline-block text-left dropdown-container pointer">
         <div>
             <button @click="toggleDropdown"
-                class="font-medium bg-black border-gray-300 shadow-sm btn group focus:outline-none">
+                class="font-medium bg-default border-default shadow-sm btn group focus:outline-none">
                 {{ selectedOption }}
                 <SvgIcon name="chevron-down" alt="chevron-down" class="ml-4 group-focus:animate-spin-half"
                     :isHoverable="true" :width="28" :height="28" />
@@ -11,7 +11,7 @@
 
         <transition name="fade">
             <div v-if="open && periods.length > 0"
-                class="absolute mt-2 bg-black border border-white shadow-lg w-72 top-8 rounded-xl">
+                class="absolute mt-2 bg-default border border-default shadow-lg w-72 top-8 rounded-[0.75rem]">
                 <div class="py-1 overflow-scroll overflow-x-hidden max-h-64 custom-scrollbar" role="menu"
                     aria-orientation="vertical" aria-labelledby="options-menu">
                     <button v-for="(option, index) in periods" :key="index" @click="selectOption(option)"
@@ -38,7 +38,7 @@ const props = defineProps({
 });
 
 const periodStore = usePeriodStore();
-const { periods, selectedPeriod } = storeToRefs(periodStore);
+const { periods } = storeToRefs(periodStore);
 
 const open = ref(false);
 const selectedOption = ref('Select Period');
@@ -92,7 +92,9 @@ onUnmounted(() => {
 });
 </script>
 
-<style lang="pcss">
+<style>
+@reference "@xploxe/layer/app/assets/css/main.css";
+
 .dropdown-container {
   @apply flex flex-row justify-center items-center z-20;
 }
@@ -103,12 +105,12 @@ onUnmounted(() => {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: black; /* Background of the scrollbar track */
+  background: var(--ui-bg); /* Background of the scrollbar track */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: white; /* Color of the scrollbar thumb */
-  border: 2px solid black; /* Adds a border around the thumb */
+  background-color: var(--ui-text); /* Color of the scrollbar thumb */
+  border: 2px solid var(--ui-bg); /* Adds a border around the thumb */
   border-radius: 0; /* Square edges for pixel art look */
 }
 
@@ -118,7 +120,7 @@ onUnmounted(() => {
 
 .custom-scrollbar {
   scrollbar-width: thin; /* Makes the scrollbar thinner */
-  scrollbar-color: white black; /* Thumb and track color */
+  scrollbar-color: var(--ui-text) var(--ui-bg); /* Thumb and track color */
 }
 
 .items {

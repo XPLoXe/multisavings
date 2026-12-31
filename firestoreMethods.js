@@ -13,7 +13,7 @@ import {
   arrayRemove,
   where,
   limit,
-  setDoc,
+  runTransaction,
 } from 'firebase/firestore';
 import { db, auth } from './firebase';
 import CryptoJS from 'crypto-js';
@@ -32,32 +32,33 @@ function generateEncryptionKey() {
   return CryptoJS.lib.WordArray.random(32).toString();
 }
 
-// Store the encryption key in the "users" collection
-async function storeEncryptionKeyForUser(userId, encryptionKey) {
-  const userRef = doc(db, 'users', userId);
-  await setDoc(userRef, { encryptionKey }, { merge: true });
-}
+const encryptionKeys = new Map();
 
-// Retrieve the encryption key from Firestore
-async function getEncryptionKeyForUser(userId) {
-  const userRef = doc(db, 'users', userId);
-  const userDoc = await getDoc(userRef);
-  if (userDoc.exists()) {
-    return userDoc.data().encryptionKey;
-  } else {
-    throw new Error('User does not exist or encryption key is missing');
+// Reads the user's key. Creates one only when Firestore confirms the user is
+// new: replacing a key would make everything saved with it unreadable. A
+// transaction fails when offline, so a missing connection never looks like a
+// new user.
+function ensureEncryptionKey(userId) {
+  if (!encryptionKeys.has(userId)) {
+    const pending = runTransaction(db, async (transaction) => {
+      const userRef = doc(db, 'users', userId);
+      const userDoc = await transaction.get(userRef);
+
+      if (userDoc.exists()) {
+        const { encryptionKey } = userDoc.data();
+        if (!encryptionKey) throw new Error('Encryption key is missing');
+        return encryptionKey;
+      }
+
+      const newKey = generateEncryptionKey();
+      transaction.set(userRef, { encryptionKey: newKey });
+      return newKey;
+    });
+    // Forget a failed read, so the next call tries again.
+    pending.catch(() => encryptionKeys.delete(userId));
+    encryptionKeys.set(userId, pending);
   }
-}
-
-// Ensure encryption key is generated and stored for the user
-async function ensureEncryptionKey(userId) {
-  const encryptionKey = await getEncryptionKeyForUser(userId).catch(async () => {
-    const newKey = generateEncryptionKey();
-    await storeEncryptionKeyForUser(userId, newKey);
-    return newKey;
-  });
-
-  return encryptionKey;
+  return encryptionKeys.get(userId);
 }
 
 // Encryption and Decryption Functions Using User's Encryption Key
